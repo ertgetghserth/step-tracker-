@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">HealthConnectSample</string>
+    <string name="step_count_label">Daily Step Count:</string>
+    <string name="sync_now_button">Sync Now</string>
+    <string name="error_health_connect_not_available">Health Connect is not available on this device. Please install it from the Play Store.</string>
+    <string name="error_permissions_not_granted">Read permissions for step data were not granted. Please grant permissions in settings.</string>
+    <string name="error_failed_to_read_steps">Failed to read step count.</string>
+    <string name="last_synced_at">Last synced: %s</string>
+    <string name="steps_today_format">%,d</string>
+</resources>

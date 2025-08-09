@@ -18,6 +18,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import java.time.temporal.ChronoUnit
 
 class MainViewModel : ViewModel() {
 
@@ -30,18 +31,18 @@ class MainViewModel : ViewModel() {
     private val _uiState = MutableLiveData<UiState>()
     val uiState: LiveData<UiState> = _uiState
 
-    private val PERMISSIONS = setOf(
+    val permissions = setOf(
         HealthPermission.getReadPermission(StepsRecord::class)
     )
 
-    fun getHealthConnectClient(healthConnectClient: HealthConnectClient) {
+    fun initialLoad(healthConnectClient: HealthConnectClient) {
         viewModelScope.launch {
             try {
                 val granted = healthConnectClient.permissionController.getGrantedPermissions()
-                if (granted.containsAll(PERMISSIONS)) {
+                if (granted.containsAll(permissions)) {
                     readStepCount(healthConnectClient)
                 } else {
-                    _uiState.value = UiState.RequestPermissions(PERMISSIONS)
+                    _uiState.value = UiState.RequestPermissions
                 }
             } catch (e: Exception) {
                 _uiState.value = UiState.Error("Failed to check permissions: ${e.message}")
@@ -90,7 +91,7 @@ sealed class UiState {
     object Loading : UiState()
     object Success : UiState()
     data class Error(val message: String) : UiState()
-    data class RequestPermissions(val permissions: Set<String>) : UiState()
+    object RequestPermissions : UiState()
 }
 
 // Helper extension function for date conversion

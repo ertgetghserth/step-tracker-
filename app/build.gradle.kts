@@ -11,7 +11,6 @@ android {
         applicationId = "com.example.healthconnectsample"
         minSdk = 26
         targetSdk = 36
-        // targetSdkPreview = "VanillaIceCream" // For Android 15
         versionCode = 1
         versionName = "1.0"
 

@@ -28,10 +28,10 @@ class MainActivity : AppCompatActivity() {
 
     private val requestPermission =
         registerForActivityResult(HealthConnectClient.getHealthConnectPermissionController(this)) { granted ->
-            if (granted.containsAll(PERMISSIONS)) {
+            if (granted.containsAll(viewModel.permissions)) {
                 viewModel.readStepCount(healthConnectClient)
             } else {
-                showError("Permissions not granted.")
+                showError(getString(R.string.error_permissions_not_granted))
             }
         }
 
@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
             healthConnectClient = HealthConnectClient.getOrCreate(this)
             observeViewModel()
             setupUI()
-            viewModel.getHealthConnectClient(healthConnectClient)
+            viewModel.initialLoad(healthConnectClient)
         } else {
             showError(getString(R.string.error_health_connect_not_available))
         }
@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
                     showError(state.message)
                 }
                 is UiState.RequestPermissions -> {
-                    requestPermission.launch(state.permissions)
+                    requestPermission.launch(viewModel.permissions)
                 }
             }
         }
@@ -95,8 +95,6 @@ class MainActivity : AppCompatActivity() {
         val sdf = SimpleDateFormat("EEE, MMM dd, yyyy HH:mm:ss a", Locale.getDefault())
         binding.tvDateTime.text = sdf.format(Date())
     }
-
-
 
     private fun showLoading(isLoading: Boolean) {
         binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
@@ -120,11 +118,5 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(timeUpdateRunnable)
-    }
-
-    companion object {
-        private val PERMISSIONS = setOf(
-            HealthPermission.getReadPermission(StepsRecord::class)
-        )
     }
 }
